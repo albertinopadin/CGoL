@@ -58,6 +58,8 @@ Grid::~Grid()
 std::filesystem::path Grid::GetExeDirectory() {
 #ifdef __APPLE__
     return {""};
+#elif _WIN32
+    return { "" };
 #else
     #ifdef __FreeBSD__
     std::string readLinkPath = "/proc/curproc/file";
@@ -199,15 +201,29 @@ void Grid::setGameRunning(bool shouldRun)
 
 unsigned int Grid::Update()
 {
+
+#ifdef _WIN32
+    for (std::unique_ptr<Cell>& cell : m_Cells) {
+        cell->PrepareUpdate();
+    }
+
+    for (std::unique_ptr<Cell>& cell : m_Cells) {
+        cell->Update();
+    }
+#else
 #pragma omp parallel for default(none)
-    for (std::unique_ptr<Cell> &cell: m_Cells) {
+    for (std::unique_ptr<Cell>& cell : m_Cells) {
         cell->PrepareUpdate();
     }
 
 #pragma omp parallel for default(none)
-    for (std::unique_ptr<Cell> &cell: m_Cells) {
+    for (std::unique_ptr<Cell>& cell : m_Cells) {
         cell->Update();
     }
+#endif // _WIN32
+
+
+
 
     setVertexBuffer();
 

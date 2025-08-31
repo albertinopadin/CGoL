@@ -47,20 +47,38 @@ if (${CMAKE_SYSTEM_NAME} MATCHES "FreeBSD")
 endif ()
 
 if (${CMAKE_SYSTEM_NAME} MATCHES "Windows")
-    set(GLFW_VERSION 3.4)
-    set(GLEW_VERSION 2.2.0_1)
-    set(GLFW_LIBRARIES_GLOB_PATH "UNKNOWN")
-    file(GLOB GLFW_LIBRARIES ${GLFW_LIBRARIES_GLOB_PATH})
-    file(GLOB GLEW_LIBRARIES "UNKNOWN")
+    # set(GLFW_LIBRARIES_GLOB_PATH "C:\\Users\\alber\\OpenGL\\glfw\\lib-mingw-w64\\libglfw*")
+    # file(GLOB GLFW_LIBRARIES ${GLFW_LIBRARIES_GLOB_PATH})
+    # file(GLOB GLEW_LIBRARIES "C:\\Users\\alber\\OpenGL\\glew\\bin\\Release\\x64\\glew32.dll")
+    # file(GLOB GLEW_LIBRARIES "C:\\Users\\alber\\OpenGL\\glew\\lib\\Release\\x64\\glew32.lib")
 
-    set(GLFW_INCLUDE_DIR "UNKNOWN")
-    set(GLFW_LIB_DIR "UNKNOWN")
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
 
-    set(GLEW_INCLUDE_DIR "UNKNOWN")
-    set(GLEW_LIB_DIR "UNKNOWN")
+    add_definitions(-DGLEW_STATIC)
+
+    set(GLFW_INCLUDE_DIR "C:\\Users\\alber\\OpenGL\\glfw\\include")
+    set(GLFW_LIB_DIR "C:\\Users\\alber\\OpenGL\\glfw\\lib-vc2022")
+
+    set(GLEW_INCLUDE_DIR "C:\\Users\\alber\\OpenGL\\glew\\include")
+    set(GLEW_LIB_DIR "C:\\Users\\alber\\OpenGL\\glew\\lib\\Release\\x64")
+
+    set(GLFW_LIBRARIES "C:\\Users\\alber\\OpenGL\\glfw\\lib-vc2022\\glfw3.lib")
+    # set(GLEW_LIBRARIES "C:\\Users\\alber\\OpenGL\\glew\\lib\\Release\\x64\\glew32.lib" "C:\\Users\\alber\\OpenGL\\glew\\lib\\Release\\x64\\glew32s.lib")
+    set(GLEW_LIBRARIES "C:\\Users\\alber\\OpenGL\\glew\\lib\\Release\\x64\\glew32s.lib")
+
+    set(CMAKE_EXE_LINKER_FLAGS_DEBUG "${CMAKE_EXE_LINKER_FLAGS_DEBUG} /NODEFAULTLIB:LIBCMT /NODEFAULTLIB:MSVCRT /NODEFAULTLIB:LIBCMTD")
+    set(CMAKE_EXE_LINKER_FLAGS_RELEASE "${CMAKE_EXE_LINKER_FLAGS_RELEASE} /NODEFAULTLIB:LIBCMTD /NODEFAULTLIB:MSVCRTD")
+
+    # set(CMAKE_EXE_LINKER_FLAGS_DEBUG "${CMAKE_EXE_LINKER_FLAGS_DEBUG}")
+    # set(CMAKE_EXE_LINKER_FLAGS_RELEASE "${CMAKE_EXE_LINKER_FLAGS_RELEASE}")
+    
 endif ()
 
 set(LIBRARIES ${OPENGL_LIBRARIES} ${GLFW_LIBRARIES} ${GLEW_LIBRARIES})
+
+if (${CMAKE_SYSTEM_NAME} MATCHES "Windows")
+    list(APPEND LIBRARIES "opengl32.lib" "glu32.lib" "gdi32.lib" "user32.lib" "shell32.lib" "msvcrt.lib")
+endif ()
 
 message("LIBRARIES = ${LIBRARIES}")
 
@@ -117,7 +135,13 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
         MACOSX_FRAMEWORK_IDENTIFIER org.tino.CGoL
         RESOURCE "${RESOURCE_FILES}")
 
-if (${CMAKE_SYSTEM_NAME} MATCHES "Linux" OR ${CMAKE_SYSTEM_NAME} MATCHES "FreeBSD")
+if (${CMAKE_SYSTEM_NAME} MATCHES "Linux" OR ${CMAKE_SYSTEM_NAME} MATCHES "FreeBSD" OR ${CMAKE_SYSTEM_NAME} MATCHES "Windows")
     add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/resources/shaders/* $<TARGET_FILE_DIR:${PROJECT_NAME}>)
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_SOURCE_DIR}/resources/shaders/* $<TARGET_FILE_DIR:${PROJECT_NAME}>)
 endif ()
+
+# if (${CMAKE_SYSTEM_NAME} MATCHES "Windows")
+#     add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+#         COMMAND ${CMAKE_COMMAND} -E copy_if_different "${GLEW_LIB_DIR}/../bin/glew32.dll" $<TARGET_FILE_DIR:${PROJECT_NAME}>
+#     )
+# endif ()

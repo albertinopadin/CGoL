@@ -9,8 +9,18 @@
 #include "Shader.h"
 
 
-// #define ASSERT(x) if (!(x)) __builtin_debugtrap();
-#define ASSERT(x) if (!(x)) __builtin_trap();
+#ifdef _MSC_VER
+    // Windows: Use abort() to avoid debug CRT dependency
+    #include <cstdlib>
+    #define ASSERT(x) if (!(x)) std::abort();
+#elif defined(__GNUC__) || defined(__clang__)
+    // GCC/Clang: Use __builtin_trap()
+    #define ASSERT(x) if (!(x)) __builtin_trap();
+#else
+    // Fallback: Use standard assert
+    #include <cassert>
+    #define ASSERT(x) assert(x)
+#endif
 #define GLCall(x) GLClearError();\
     x;\
     ASSERT(GLLogCall(#x, __FILE__, __LINE__))
