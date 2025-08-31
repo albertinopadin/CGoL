@@ -52,7 +52,8 @@ if (${CMAKE_SYSTEM_NAME} MATCHES "Windows")
     # file(GLOB GLEW_LIBRARIES "C:\\Users\\alber\\OpenGL\\glew\\bin\\Release\\x64\\glew32.dll")
     # file(GLOB GLEW_LIBRARIES "C:\\Users\\alber\\OpenGL\\glew\\lib\\Release\\x64\\glew32.lib")
 
-    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
+    # Use DLL runtime for both Debug and Release to match GLEW static library
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreadedDLL")
 
     add_definitions(-DGLEW_STATIC)
 
@@ -66,11 +67,9 @@ if (${CMAKE_SYSTEM_NAME} MATCHES "Windows")
     # set(GLEW_LIBRARIES "C:\\Users\\alber\\OpenGL\\glew\\lib\\Release\\x64\\glew32.lib" "C:\\Users\\alber\\OpenGL\\glew\\lib\\Release\\x64\\glew32s.lib")
     set(GLEW_LIBRARIES "C:\\Users\\alber\\OpenGL\\glew\\lib\\Release\\x64\\glew32s.lib")
 
-    set(CMAKE_EXE_LINKER_FLAGS_DEBUG "${CMAKE_EXE_LINKER_FLAGS_DEBUG} /NODEFAULTLIB:LIBCMT /NODEFAULTLIB:MSVCRT /NODEFAULTLIB:LIBCMTD")
-    set(CMAKE_EXE_LINKER_FLAGS_RELEASE "${CMAKE_EXE_LINKER_FLAGS_RELEASE} /NODEFAULTLIB:LIBCMTD /NODEFAULTLIB:MSVCRTD")
-
-    # set(CMAKE_EXE_LINKER_FLAGS_DEBUG "${CMAKE_EXE_LINKER_FLAGS_DEBUG}")
-    # set(CMAKE_EXE_LINKER_FLAGS_RELEASE "${CMAKE_EXE_LINKER_FLAGS_RELEASE}")
+    # Remove all /NODEFAULTLIB flags - let CMake handle runtime library linking
+    # set(CMAKE_EXE_LINKER_FLAGS_DEBUG "${CMAKE_EXE_LINKER_FLAGS_DEBUG} /NODEFAULTLIB:LIBCMT /NODEFAULTLIB:MSVCRT /NODEFAULTLIB:LIBCMTD")
+    # set(CMAKE_EXE_LINKER_FLAGS_RELEASE "${CMAKE_EXE_LINKER_FLAGS_RELEASE} /NODEFAULTLIB:LIBCMTD /NODEFAULTLIB:MSVCRTD")
     
 endif ()
 
@@ -136,8 +135,12 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
         RESOURCE "${RESOURCE_FILES}")
 
 if (${CMAKE_SYSTEM_NAME} MATCHES "Linux" OR ${CMAKE_SYSTEM_NAME} MATCHES "FreeBSD" OR ${CMAKE_SYSTEM_NAME} MATCHES "Windows")
+    # Copy shader files individually since wildcards don't work with copy_if_different
     add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_SOURCE_DIR}/resources/shaders/* $<TARGET_FILE_DIR:${PROJECT_NAME}>)
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different 
+                ${CMAKE_SOURCE_DIR}/resources/shaders/BasicLinux.shader
+                ${CMAKE_SOURCE_DIR}/resources/shaders/BasicMac.shader
+                $<TARGET_FILE_DIR:${PROJECT_NAME}>)
 endif ()
 
 # if (${CMAKE_SYSTEM_NAME} MATCHES "Windows")
