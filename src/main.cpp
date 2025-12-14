@@ -119,9 +119,23 @@ int main()
     float dpiScale = xscale;  // Use x scale (usually same as y)
     std::cout << "DPI scale: " << dpiScale << std::endl;
 
-    // Scale the default font
+    // Load a TrueType font at the scaled size for sharp text on HiDPI displays
     ImGuiIO& io = ImGui::GetIO();
-    io.FontGlobalScale = dpiScale;
+    float baseFontSize = 16.0f;
+    float scaledFontSize = baseFontSize * dpiScale;
+
+    // Try to load DejaVu Sans, fall back to default font if not available
+    ImFont* font = io.Fonts->AddFontFromFileTTF(
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        scaledFontSize
+    );
+    if (font == nullptr) {
+        std::cout << "Failed to load DejaVu Sans font, using default" << std::endl;
+        io.Fonts->AddFontDefault();
+        io.FontGlobalScale = dpiScale;  // Fall back to scaling default font
+    } else {
+        std::cout << "Loaded DejaVu Sans at " << scaledFontSize << "px" << std::endl;
+    }
 
     // Scale ImGui style (widget sizes, padding, etc.)
     ImGui::GetStyle().ScaleAllSizes(dpiScale);
