@@ -166,19 +166,19 @@ void Grid::OnImGuiRender()
 
     ImGui::InputInt("Probability", &m_LiveProbability);
 
-    if (ImGui::Button(m_PlayPauseButtonStr.c_str(), ImVec2(50, 25))) {
+    if (ImGui::Button(m_PlayPauseButtonStr.c_str())) {
         setGameRunning(!running);
     }
 
     ImGui::SameLine();
 
-    if (ImGui::Button("Reset", ImVec2(50, 25))) {
+    if (ImGui::Button("Reset")) {
         Reset();
     }
 
     ImGui::SameLine();
 
-    if (ImGui::Button("Randomize", ImVec2(80, 25))) {
+    if (ImGui::Button("Randomize")) {
         RandomState(((float)m_LiveProbability) / 100.0f);
     }
 
