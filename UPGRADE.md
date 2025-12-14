@@ -180,6 +180,81 @@ ImGui::DestroyContext();
 
 ---
 
+## 4. HiDPI Display Support
+
+After upgrading ImGui, additional changes were made to ensure the UI scales properly on HiDPI displays.
+
+### Problem
+
+On HiDPI displays (e.g., Retina, 4K monitors), the ImGui UI appears tiny because it renders at native resolution without scaling.
+
+### Solution
+
+Three changes were implemented:
+
+#### 1. DPI Scale Detection
+
+Use GLFW's content scale API to detect the display's DPI scaling factor:
+
+```cpp
+float xscale, yscale;
+glfwGetWindowContentScale(window, &xscale, &yscale);
+float dpiScale = xscale;  // Typically 2.0 on HiDPI displays
+```
+
+#### 2. TrueType Font Loading
+
+Load a system TrueType font at the scaled size for sharp text (instead of scaling the default bitmap font):
+
+```cpp
+ImGuiIO& io = ImGui::GetIO();
+float baseFontSize = 16.0f;
+float scaledFontSize = baseFontSize * dpiScale;
+
+ImFont* font = io.Fonts->AddFontFromFileTTF(
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    scaledFontSize
+);
+if (font == nullptr) {
+    // Fall back to scaled default font
+    io.Fonts->AddFontDefault();
+    io.FontGlobalScale = dpiScale;
+}
+```
+
+#### 3. Style Scaling
+
+Scale all ImGui widget sizes (buttons, padding, etc.):
+
+```cpp
+ImGui::GetStyle().ScaleAllSizes(dpiScale);
+```
+
+#### 4. Auto-sized Buttons
+
+Remove hardcoded button sizes so they adapt to the scaled font:
+
+```cpp
+// Old (hardcoded sizes)
+if (ImGui::Button("Play", ImVec2(50, 25))) { ... }
+
+// New (auto-sized)
+if (ImGui::Button("Play")) { ... }
+```
+
+### Files Changed
+
+- `src/main.cpp` - Added DPI detection, font loading, and style scaling
+- `src/Grid.cpp` - Changed buttons to use auto-sizing
+
+### Platform Notes
+
+- **Linux**: Uses DejaVu Sans from `/usr/share/fonts/truetype/dejavu/`
+- **macOS**: Would need a different font path (e.g., `/System/Library/Fonts/`)
+- **Windows**: Would need a different font path (e.g., `C:\Windows\Fonts\segoeui.ttf`)
+
+---
+
 ## Build Verification
 
 After upgrading, rebuild the project:
