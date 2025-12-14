@@ -5,7 +5,8 @@
 
 #include "graphics/Renderer.h"
 #include "imgui/imgui.h"
-#include "imgui/imgui_impl_glfw_gl3.h"
+#include "imgui/imgui_impl_glfw.h"
+#include "imgui/imgui_impl_opengl3.h"
 
 #include "Grid.h"
 
@@ -104,7 +105,12 @@ int main()
     Renderer renderer;
 
     ImGui::CreateContext();
-    ImGui_ImplGlfwGL3_Init(window, true);
+    ImGui_ImplGlfw_InitForOpenGL(window, true);
+    #ifdef __APPLE__
+    ImGui_ImplOpenGL3_Init("#version 410");
+    #else
+    ImGui_ImplOpenGL3_Init("#version 400");
+    #endif
     ImGui::StyleColorsDark();
 
     unsigned int generation = 0;
@@ -129,7 +135,9 @@ int main()
         GLCall(glClearColor(0.0f, 0.0f, 0.0f, 1.0f));
         renderer.Clear();
 
-        ImGui_ImplGlfwGL3_NewFrame();
+        ImGui_ImplOpenGL3_NewFrame();
+        ImGui_ImplGlfw_NewFrame();
+        ImGui::NewFrame();
 
         // Update and then render:
         if (grid.running) {
@@ -145,7 +153,7 @@ int main()
         grid.OnImGuiRender();
 
         ImGui::Render();
-        ImGui_ImplGlfwGL3_RenderDrawData(ImGui::GetDrawData());
+        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
         /* Swap front and back buffers */
         GLCall(glfwSwapBuffers(window));
@@ -156,7 +164,8 @@ int main()
 
     // delete Grid and Cells ???
     
-    ImGui_ImplGlfwGL3_Shutdown();
+    ImGui_ImplOpenGL3_Shutdown();
+    ImGui_ImplGlfw_Shutdown();
     ImGui::DestroyContext();
     GLCall(glfwTerminate());
     return 0;
