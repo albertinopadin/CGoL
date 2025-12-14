@@ -113,6 +113,19 @@ int main()
     #endif
     ImGui::StyleColorsDark();
 
+    // HiDPI scaling for ImGui
+    float xscale, yscale;
+    glfwGetWindowContentScale(window, &xscale, &yscale);
+    float dpiScale = xscale;  // Use x scale (usually same as y)
+    std::cout << "DPI scale: " << dpiScale << std::endl;
+
+    // Scale the default font
+    ImGuiIO& io = ImGui::GetIO();
+    io.FontGlobalScale = dpiScale;
+
+    // Scale ImGui style (widget sizes, padding, etc.)
+    ImGui::GetStyle().ScaleAllSizes(dpiScale);
+
     unsigned int generation = 0;
     int gridSize = 500;
     // Use framebuffer size for Grid to ensure proper rendering on HiDPI displays
