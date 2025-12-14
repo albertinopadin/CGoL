@@ -42,6 +42,7 @@ public:
     void Reset();
     void RandomState(float liveProbability);
     uint64_t GetUpdateInterval() const;
+    void UpdateWindowSize(WindowSize newSize);
 
 private:
     static std::filesystem::path GetExeDirectory();

@@ -331,6 +331,21 @@ uint64_t Grid::GetUpdateInterval() const
     return (int)(1000 / m_UpdateSpeed);
 }
 
+void Grid::UpdateWindowSize(WindowSize newSize)
+{
+    m_WindowSize = newSize;
+
+    // Recalculate projection matrix for new framebuffer size
+    m_Proj = glm::ortho(
+        0.0f,
+        newSize.width * ((m_YCells * (m_CellHeight + m_CellSpacing)) / (float)newSize.height),
+        0.0f,
+        newSize.height * ((m_YCells * (m_CellHeight + m_CellSpacing)) / (float)newSize.height),
+        -1.0f,
+        1.0f
+    );
+}
+
 void Grid::setVertexBuffer()
 {
     m_VertexBuffer = std::move(createBatchVertexBuffer());

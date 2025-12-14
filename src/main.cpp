@@ -9,6 +9,8 @@
 
 #include "Grid.h"
 
+// Forward declaration for framebuffer callback
+void framebuffer_size_callback(GLFWwindow* window, int width, int height);
 
 void setWindowHints()
 {
@@ -86,6 +88,16 @@ int main()
 
     printOpenGLVersion();
 
+    // Query framebuffer size for HiDPI support
+    // On HiDPI displays, framebuffer size may be larger than window size
+    int framebufferWidth, framebufferHeight;
+    glfwGetFramebufferSize(window, &framebufferWidth, &framebufferHeight);
+    std::cout << "Window size: " << windowSize.width << "x" << windowSize.height << std::endl;
+    std::cout << "Framebuffer size: " << framebufferWidth << "x" << framebufferHeight << std::endl;
+
+    // Set initial viewport to framebuffer size
+    GLCall(glViewport(0, 0, framebufferWidth, framebufferHeight));
+
     GLCall(glEnable(GL_BLEND));                                            // Enable blending
     GLCall(glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA));   // Setting blending function
 
@@ -97,7 +109,15 @@ int main()
 
     unsigned int generation = 0;
     int gridSize = 500;
-    Grid grid(gridSize, gridSize, windowSize);
+    // Use framebuffer size for Grid to ensure proper rendering on HiDPI displays
+    WindowSize framebufferSize { framebufferWidth, framebufferHeight };
+    Grid grid(gridSize, gridSize, framebufferSize);
+
+    // Store grid pointer for framebuffer callback to access
+    glfwSetWindowUserPointer(window, &grid);
+
+    // Register framebuffer size callback for handling resize and DPI changes
+    glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
     uint64_t prevTime = getCurrentTime();
 
@@ -140,4 +160,20 @@ int main()
     ImGui::DestroyContext();
     GLCall(glfwTerminate());
     return 0;
+}
+
+// Callback for framebuffer size changes (window resize, DPI changes, monitor changes)
+void framebuffer_size_callback(GLFWwindow* window, int width, int height)
+{
+    // Update viewport to new framebuffer size
+    glViewport(0, 0, width, height);
+
+    // Update grid projection matrix
+    Grid* grid = static_cast<Grid*>(glfwGetWindowUserPointer(window));
+    if (grid) {
+        WindowSize newSize { width, height };
+        grid->UpdateWindowSize(newSize);
+    }
+
+    std::cout << "Framebuffer resized to: " << width << "x" << height << std::endl;
 }
