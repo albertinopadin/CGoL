@@ -52,6 +52,7 @@ Mkfile.old
 dkms.conf
 
 **/build
+**/cmake-build
 **/.DS_Store
 **/library
 **/app
